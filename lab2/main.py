@@ -1,4 +1,5 @@
 import pandas as pd
+from sklearn.linear_model import LinearRegression
 
 df = pd.read_csv('clean_dataset.csv')
 
@@ -14,4 +15,9 @@ y_train = train['Weight']
 
 X_test = test.drop(['Weight'], axis=1)
 y_test = test['Weight']
+
+linear_model = LinearRegression()
+linear_model.fit(X_train, y_train)
+
+y_pred_test = linear_model.predict(X_test)
 
