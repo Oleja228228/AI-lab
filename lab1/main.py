@@ -32,7 +32,7 @@ scaler = MinMaxScaler()
 df_scaled_demo = df.copy()
 df_scaled_demo[numeric_columns] = scaler.fit_transform(df_scaled_demo[numeric_columns])
 
-print("\nПример нормализации (не используется дальше):")
+print("\nПример нормализации:")
 print(df_scaled_demo.head())
 
 if len(categorical_columns) > 0:
@@ -50,7 +50,7 @@ if len(categorical_columns) > 0:
 
 df.to_csv("clean_dataset.csv", index=False)
 
-print("\nФинальный датасет (для следующей лабы):")
+print("\nФинальный датасет:")
 print(df.head())
 
 print("\nРазмер датасета:")
