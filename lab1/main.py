@@ -1,9 +1,11 @@
 import pandas as pd
 import numpy as np
-from sklearn.preprocessing import MinMaxScaler
 from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import MinMaxScaler
 
 df = pd.read_csv("japan_immigration_statistics_outbound.csv")
+
+df.to_csv("raw_dataset.csv", index=False)
 
 print("Первые 10 строк датасета:")
 print(df.head(10))
@@ -11,33 +13,30 @@ print(df.head(10))
 print("\nИнформация о датасете:")
 print(df.info())
 
-missing_values = df.isnull().sum()
-
 print("\nКоличество пропущенных значений по столбцам:")
-print(missing_values[missing_values > 0])
+missing = df.isnull().sum()
+print(missing[missing > 0])
 
 numeric_columns = df.select_dtypes(include=[np.number]).columns
 categorical_columns = df.select_dtypes(include=['object']).columns
 
-for col in numeric_columns:
-    df[col] = df[col].fillna(df[col].median())
+df[numeric_columns] = df[numeric_columns].fillna(df[numeric_columns].median())
 
 for col in categorical_columns:
     df[col] = df[col].fillna(df[col].mode()[0])
 
-print("\nПроверка после заполнения:")
+print("\nКоличество пропусков после заполнения:")
 print(df.isnull().sum().sum())
 
 scaler = MinMaxScaler()
+df_scaled_demo = df.copy()
+df_scaled_demo[numeric_columns] = scaler.fit_transform(df_scaled_demo[numeric_columns])
 
-df[numeric_columns] = scaler.fit_transform(df[numeric_columns])
-
-print("\nНормализованные данные (первые 5 строк):")
-print(df.head())
-
-encoder = OneHotEncoder(sparse_output=False, handle_unknown='ignore')
+print("\nПример нормализации (не используется дальше):")
+print(df_scaled_demo.head())
 
 if len(categorical_columns) > 0:
+    encoder = OneHotEncoder(sparse_output=False, handle_unknown='ignore')
 
     encoded = encoder.fit_transform(df[categorical_columns])
 
@@ -49,7 +48,9 @@ if len(categorical_columns) > 0:
     df = df.drop(columns=categorical_columns)
     df = pd.concat([df, encoded_df], axis=1)
 
-print("\nФинальный датасет:")
+df.to_csv("clean_dataset.csv", index=False)
+
+print("\nФинальный датасет (для следующей лабы):")
 print(df.head())
 
 print("\nРазмер датасета:")
